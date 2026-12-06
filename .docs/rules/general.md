@@ -7,22 +7,9 @@
 - Never hardcode secrets — always use .env.local
 - Before writing code — make sure you understand the task fully
 - If task is unclear — ask ONE question before coding
+- Don't trust your memory for library APIs and versions — check the docs for the installed version (`.docs/stack.md`)
 
-## TypeScript
-
-- `strict: true` in tsconfig.json — no exceptions
-- No `any` — use `unknown` if dynamic type needed
-- Interfaces for props, types for unions/intersections
-- Zod schemas → infer types via `z.infer<typeof schema>`
-- Explicit return types on exported functions
-
-## React / Next.js
-
-- Functional components only — no class components
-- Server Component by default — `'use client'` only when needed
-- One component per file
-- Props destructuring in function signature
-- Early returns for conditional rendering
+Language-specific rules: `typescript.md`, `react.md`, `nextjs.md`, `ui.md`. Security: `security.md`. Versions: `stack-versions.md`.
 
 ## HTML / JSX
 
@@ -34,11 +21,11 @@
 
 - Mobile-first by default: base styles → `sm:` → `md:` → `lg:`
 - Use Tailwind utilities — custom CSS only when absolutely needed
-- Dark mode support via `dark:` prefix
+- Dark mode (`dark:`) only if the design has dark tokens — see `design.md`
 - Avoid `!important` except for utility overrides
 
 ## Error Handling
 
 - Always wrap async operations in try/catch
-- User sees: friendly message. Console sees: full error
+- User sees: friendly message. Log sees: full error (without passwords, tokens, personal data)
 - Never suppress errors silently

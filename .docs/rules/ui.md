@@ -1,6 +1,6 @@
 ## Tailwind CSS v4
 
-- No `tailwind.config.ts`. Setup: `@import "tailwindcss";` in `app/globals.css` + `postcss.config.mjs` with `@tailwindcss/postcss` (`create-next-app` does it)
+- No `tailwind.config.ts`. Tailwind is wired by `create-next-app` (`@import "tailwindcss";` in `app/globals.css`; in recent versions via the `@tailwindcss/turbopack` loader in `next.config.ts`, earlier — `postcss.config.mjs` with `@tailwindcss/postcss`). Keep whatever it generated; check `npx shadcn@latest init` works with it
 - Theme lives in CSS: `@theme { … }` and shadcn variables in `:root` / `.dark`
 - Mobile-first: base → `sm:` → `md:` → `lg:`; dark mode via `dark:`
 - No inline `style={{}}`; no `!important` except utility overrides
