@@ -61,7 +61,7 @@ export function LoginForm() {
 	});
 
 	const onSubmit = async (data: LoginInput) => {
-		// call a Server Action or signIn(...)
+		// call a Server Action or authClient.signIn.email(...)
 	};
 
 	return (
@@ -82,7 +82,7 @@ export function LoginForm() {
 }
 ```
 
-- The same Zod schema is validated again on the server (Server Action / `authorize`)
+- The same Zod schema is validated again on the server (Server Action / Route Handler)
 - Server errors (`{ success: false, error }`) are shown to the user via a field error or a toast (`sonner`)
 - `useOptimistic` — only where instant feedback matters (likes, cart, toggles)
 
@@ -90,28 +90,38 @@ export function LoginForm() {
 
 Local state first. Shared between distant components → React Context; complex client state → Zustand.
 
-## Error boundaries (`error.tsx`)
+## Error boundaries (`error.tsx`, `global-error.tsx`)
 
 ```typescript
 'use client'; // must be a Client Component
 
+import { useEffect } from 'react';
+
 export default function ErrorPage({
 	error,
-	unstable_retry,
+	retry,
 }: {
-	error: Error & { digest?: string };
-	unstable_retry: () => void;
+	error: unknown;
+	retry: () => void;
 }) {
+	useEffect(() => {
+		console.error(error);
+	}, [error]);
+
 	return (
 		<div role="alert">
 			<h2>Что-то пошло не так</h2>
-			<button onClick={() => unstable_retry()}>Попробовать снова</button>
+			<button onClick={() => retry()}>Попробовать снова</button>
 		</div>
 	);
 }
 ```
 
-Props of `error.tsx` differ between Next versions — check `node_modules/next/dist/docs/` (16.2 uses `unstable_retry`, earlier versions — `reset`).
+- `error` is `unknown` (a Client Component may throw a non-Error) — narrow with `instanceof Error` before reading `message`/`digest`
+- In production, errors from Server Components arrive with a generic message; match them to server logs via `error.digest`
+- `retry()` re-fetches and re-renders (stable since Next 16.3; 16.2 — `unstable_retry`); `reset()` only clears the error state
+- `error.tsx` does not catch errors of the layout in the same segment; the root layout is covered by `app/global-error.tsx` (renders its own `<html>`/`<body>`)
+- Props differ between Next versions — check `node_modules/next/dist/docs/` for the installed version
 
 ## Accessibility
 

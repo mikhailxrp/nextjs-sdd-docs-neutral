@@ -34,35 +34,29 @@ export default defineConfig({
 });
 ```
 
-Клиент — один экземпляр в `lib/db.ts` с `@prisma/adapter-pg`, импорт из `@/generated/prisma/client`.
+Клиент — один экземпляр в `lib/db.ts` с `@prisma/adapter-pg` и `import 'server-only'`, импорт из `@/generated/prisma/client`.
+Точный синтаксис `prisma.config.ts` и генератора — сверить с докой Prisma для версии из `.docs/stack.md`.
 
 ---
 
 ## Модели
 
-### `users`
+### Таблицы авторизации (Better Auth)
 
-```prisma
-model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  name          String?
-  image         String?
-  emailVerified DateTime? @map("email_verified")
-  passwordHash  String?   @map("password_hash") // только для входа по паролю; у OAuth-юзеров null
-  createdAt     DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @updatedAt @map("updated_at")
+Модели `User`, `Session`, `Account`, `Verification` **не пишем руками**: их генерирует CLI Better Auth
+по конфигу `lib/auth.ts` (с учётом подключённых плагинов, например `admin` для ролей):
 
-  @@map("users")
-}
+```bash
+npx auth@<версия из stack.md> generate   # дописывает модели в schema.prisma (команду сверить с докой)
+npx prisma migrate dev --name auth       # миграцию создаёт и применяет Prisma
 ```
 
-**Назначение:** пользователи. Если в проекте есть роли (см. «Роли» в `prd.md`), добавь `enum Role { … }` с набором ролей проекта и поле `role Role @default(<роль по умолчанию>)`.
+После генерации:
+- добавь `@@map` / `@map` в snake_case, если так принято в проекте, и проверь, что Better Auth это поддерживает (опции `modelName` / `fields` в конфиге);
+- впиши итоговые модели сюда, в этот раздел;
+- пароль хранится в `Account` в виде хеша (хеширует Better Auth), в `User` поля пароля нет.
 
-> Поля `name`, `email`, `image`, `emailVerified` названы так, как ожидает
-> `@auth/prisma-adapter`. Сессии хранятся в JWT, таблицы `Session` нет.
-> При подключении OAuth или входа по email-ссылке добавь модели `Account` и
-> `VerificationToken` из доки адаптера: authjs.dev/getting-started/adapters/prisma.
+**Роли:** если в проекте есть роли (см. «Роли» в `prd.md`) — плагин `admin` Better Auth или дополнительное поле `role` пользователя; набор ролей проекта перечисли здесь.
 
 ---
 
@@ -89,10 +83,12 @@ model < Name > {
 
 ```bash
 npx prisma migrate dev --name <name>   # создать и применить миграцию (dev)
-npx prisma migrate deploy              # применить миграции (production)
+npx prisma migrate deploy              # применить миграции (production; перед этим — бэкап БД)
 npx prisma generate                    # перегенерировать клиент
 npx prisma db seed                     # тестовые данные из prisma/seed.ts
 npx prisma studio                      # просмотр данных
 ```
 
 Seed создаёт минимум данных для разработки и e2e: тестового пользователя (и по одному на каждую роль, если роли есть).
+Пользователей в seed создавай через API Better Auth (`auth.api.signUpEmail`), а не прямой записью в таблицы: так пароль будет захеширован правильно.
+Пароли тестовых пользователей — только для dev/e2e, seed не запускается на production.

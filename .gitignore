@@ -1,12 +1,32 @@
-# Этот .gitignore — только для самого шаблона документации
-# В реальном Next.js проекте будет свой .gitignore
+# .gitignore проекта. Документация (.docs, AGENTS.md, CLAUDE.md, TASK.md) коммитится вместе с кодом.
+# scripts/init-next.mjs допишет сюда строки из шаблона create-next-app.
 
-# Временные файлы
+# зависимости и сборка
+node_modules/
+.next/
+out/
+build/
+coverage/
+
+# Prisma Client (генерируется)
+generated/
+
+# секреты: коммитим только .env.example
+.env*
+!.env.example
+
+# тесты
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# временная папка scripts/init-next.mjs
+.scaffold/
+
+# система и редакторы
 .DS_Store
+Thumbs.db
 *.swp
 *.swo
 *~
-
-# Если случайно склонировали как отдельный репо
-node_modules/
-.next/
